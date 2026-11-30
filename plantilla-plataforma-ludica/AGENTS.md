@@ -36,3 +36,6 @@ Instalar: `pip install -r requirements-dev.txt`; ejecutar: `uvicorn app.main:app
 
 ## Lecciones aprendidas
 Registrar cada error del agente y la regla para evitar repetirlo.
+- Las dependencias de FastAPI se declaran con `Annotated[Session, Depends(obtener_sesion)]`, porque Ruff rechaza `Depends` como valor por defecto (regla B008).
+- En `crear_tablas()` se debe importar `app.modelos` antes de llamar a `SQLModel.metadata.create_all(motor)`; de lo contrario no se crea ninguna tabla ni aparece error.
+- Los archivos en `tests/aceptacion/` constituyen el contrato del taller y nunca deben modificarse para hacer pasar las pruebas.

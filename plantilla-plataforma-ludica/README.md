@@ -4,7 +4,7 @@ Prototipo de una plataforma web lúdica de cursos para niños, desarrollado con 
 
 - **Aprendiz:** gianne alejandra zarate zambrano
 - **Curso y mecánica:** lectura - niveles 
-- **Aplicación publicada:** (complete con la URL de Render)
+- **Aplicación publicada:** https://plataforma-ludica-jy26.onrender.com
 
 ## Ejecutar en su equipo
 
