@@ -140,3 +140,40 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 ```
 
 **Resultado:** Se implementó en 1 intento la API completa en `app/esquemas.py`, `app/servicios/actividades.py` y `app/rutas/actividades.py` con el router registrado en `app/main.py`. Las 18 pruebas (`6` de `test_inicio.py` y `12` de `test_actividades.py`) pasaron en verde y `ruff check .` no reportó errores. No fue necesario corregir archivos de pruebas ni agregar dependencias.
+
+## Contenido inicial
+
+**Objetivo:** cargar 3 actividades de 5 preguntas del curso.
+
+**Herramienta y modelo:** Gemini 4 Hydrogen (High) en Antigravity CLI.
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador backend y diseñador de contenidos educativos para niños de 6 a 10 años.
+
+## Objetivo
+Crear en app/datos_iniciales.py la función cargar_datos_iniciales(sesion), que carga el contenido inicial del curso Lectura, y llamarla en el ciclo de vida de app/main.py después de crear_tablas().
+
+## Contexto
+Lee AGENTS.md, specs/encargo.md, specs/respuestas-cliente.md, app/modelos/__init__.py, app/main.py y tests/aceptacion/test_datos_iniciales.py.
+
+## Restricciones
+- Carga una clase con un código de 6 caracteres, 3 niños con alias de animales y avatares de la lista de specs/respuestas-cliente.md, y 3 actividades de 5 preguntas cada una, con su descripción.
+- Las preguntas siguen los temas y los ejemplos de specs/encargo.md, tienen 3 o 4 opciones y una sola respuesta correcta.
+- Solo carga los datos si la base de datos no tiene ninguna clase, para que al ejecutarla dos veces no se duplique nada.
+- Todos los datos son ficticios y los alias no son nombres de personas.
+- No modifiques ningún archivo de la carpeta tests.
+
+## Formato de salida
+Antes de escribir código, muestra los títulos de las 3 actividades y sus 15 preguntas con sus opciones y la respuesta correcta, y espera mi aprobación.
+
+## Ejemplo
+Actividad 1: «El zorro y la llave dorada». Pregunta: «¿Cómo se llamaba el zorro del cuento?». Opciones: Bruno, Mateo, Simón. Respuesta correcta: Bruno.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_datos_iniciales.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** Se generó la carga inicial idempotente para Lectura con la clase `LEC301`, tres niños con alias de animales (`Colibrí Veloz`, `Búho Lector`, `Tortuga Sabia` con avatares `colibri`, `buho`, `tortuga`) y 3 cuentos cortos (`El zorro y la llave dorada`, `El barco de papel de Luna` y `El jardín de las luciérnagas`), cada uno con 5 preguntas de comprensión lectora revisadas manualmente una por una sin correcciones necesarias. Las 20 pruebas y Ruff pasaron en verde.
