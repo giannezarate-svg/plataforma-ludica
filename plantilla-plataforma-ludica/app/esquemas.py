@@ -1,0 +1,69 @@
+"""Esquemas Pydantic para validación y serialización de actividades y preguntas."""
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+
+class PreguntaCrear(BaseModel):
+    """Esquema de entrada para crear o reemplazar una pregunta."""
+
+    enunciado: str = Field(min_length=1)
+    opciones: list[str] = Field(min_length=3, max_length=4)
+    respuesta_correcta: str
+
+    @field_validator("enunciado")
+    @classmethod
+    def validar_enunciado_no_vacio(cls, valor: str) -> str:
+        """Verifica que el enunciado no sea solo espacios en blanco."""
+        limpio = valor.strip()
+        if not limpio:
+            raise ValueError("El enunciado no puede estar vacío.")
+        return limpio
+
+    @model_validator(mode="after")
+    def validar_respuesta_en_opciones(self) -> "PreguntaCrear":
+        """Verifica que la respuesta correcta forme parte de las opciones."""
+        if self.respuesta_correcta not in self.opciones:
+            raise ValueError("La respuesta correcta debe estar entre las opciones.")
+        return self
+
+
+class PreguntaRespuesta(BaseModel):
+    """Esquema de salida para una pregunta almacenada."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    enunciado: str
+    opciones: list[str]
+    respuesta_correcta: str
+    actividad_id: int
+
+
+class ActividadCrear(BaseModel):
+    """Esquema de entrada para crear o actualizar una actividad con sus preguntas."""
+
+    titulo: str = Field(min_length=1)
+    descripcion: str = ""
+    orden: int = Field(ge=1)
+    preguntas: list[PreguntaCrear] = Field(min_length=5)
+
+    @field_validator("titulo")
+    @classmethod
+    def validar_titulo_no_vacio(cls, valor: str) -> str:
+        """Verifica que el título no sea solo espacios en blanco."""
+        limpio = valor.strip()
+        if not limpio:
+            raise ValueError("El título no puede estar vacío.")
+        return limpio
+
+
+class ActividadRespuesta(BaseModel):
+    """Esquema de salida para una actividad con su lista de preguntas."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    titulo: str
+    descripcion: str
+    orden: int
+    preguntas: list[PreguntaRespuesta]
