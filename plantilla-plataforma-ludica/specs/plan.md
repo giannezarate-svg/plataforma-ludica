@@ -41,7 +41,7 @@ erDiagram
     PREGUNTA {
         int id PK
         str enunciado
-        json opciones
+        str opciones
         str respuesta_correcta
         int actividad_id FK
     }
