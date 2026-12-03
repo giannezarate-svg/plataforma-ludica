@@ -214,3 +214,37 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 ```
 
 **Resultado:** Implementado en 1 intento sin modificar las pruebas de aceptación. Se crearon `app/servicios/reporte.py` y `app/templates/reporte.html`, y se agregaron `GET /api/reporte`, `GET /docente/reporte` y `POST /docente/salir`. Las 70 pruebas (`pytest -v`) y `ruff check .` pasaron en verde.
+
+## Versión 1.0
+
+**Objetivo:** documentar la versión 1.0 en `README.md`, actualizar `VERSION = "1.0.0"`, `STATE.md` y `AGENTS.md`, y preparar el lanzamiento etiquetado `v1.0`.
+
+**Herramienta y modelo:** Gemini 4 Hydrogen (High) en Antigravity CLI.
+
+**Prompt:**
+
+```
+## Rol
+Actúa como redactor técnico con experiencia en la documentación de proyectos de software.
+
+## Objetivo
+Reescribir README.md para la versión 1.0 de la plataforma lúdica, de modo que otra persona pueda entender el producto, ejecutarlo en su equipo y publicarlo.
+
+## Contexto
+Lee AGENTS.md, STATE.md, specs/spec.md, specs/respuestas-cliente.md, specs/contrato-mecanica.md, app/proyecto.py, requirements.txt, .env.example, render.yaml y .github/workflows.
+
+## Restricciones
+- El README tiene estas secciones, en este orden: Descripción, con el curso, la mecánica y a quién sirve; Funcionalidades, con una línea por historia de specs/spec.md; Requisitos; Ejecución local, con la creación del entorno virtual, la instalación de dependencias, la definición de SECRET_KEY y DOCENTE_CONTRASENA en PowerShell y el inicio del servidor; Pruebas, con pytest y Ruff; Despliegue, con Render, la variable DOCENTE_CONTRASENA y el CI; Dirección pública, tomada de URL_PUBLICA en app/proyecto.py; Limitaciones conocidas.
+- En Limitaciones conocidas se explica que en Render la base de datos es SQLite en un disco temporal; que en el plan gratuito ese disco se borra con cada despliegue y al reactivar el servicio después de una suspensión por inactividad; que con él se pierden los intentos, y que el contenido inicial y el docente se crean de nuevo al iniciar. También se explica que GET /api/actividades es público y muestra las respuestas correctas, y que los aciertos de cada intento los envía el navegador.
+- Cada comando va en un bloque de código y se puede copiar tal como está. Donde se necesite una contraseña o una clave, se escribe un valor de ejemplo entre corchetes, por ejemplo [contraseña del docente].
+- Lenguaje académico, neutro e impersonal, sin expresiones coloquiales.
+- Solo modifica README.md.
+
+## Formato de salida
+Antes de escribir, muestra el índice de secciones con una línea sobre el contenido de cada una y espera mi aprobación.
+
+## Criterio de éxito
+README.md tiene las ocho secciones, no contiene contraseñas ni claves reales, y python -m pytest -v y ruff check . siguen sin errores.
+```
+
+**Resultado:** Se reescribió `README.md` con las ocho secciones solicitadas en orden, tono académico y sin contraseñas ni claves reales. Se actualizó `VERSION = "1.0.0"` en `app/proyecto.py`, se documentaron las decisiones en `STATE.md` y las lecciones aprendidas en `AGENTS.md`, pasando las 70 pruebas y Ruff en verde.
