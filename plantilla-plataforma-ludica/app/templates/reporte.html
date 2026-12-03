@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reporte de progreso | Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor" style="max-width: 780px;">
+  <header class="cabecera-usuario tarjeta">
+    <div>
+      <h1 style="font-size: 1.4rem;">Reporte de progreso</h1>
+      <p class="actividad-meta">Docente: {{ docente.usuario }} · Curso Lectura (Niveles)</p>
+    </div>
+    <form method="post" action="/docente/salir">
+      <button class="boton boton-chico" type="submit">Salir</button>
+    </form>
+  </header>
+
+  <section class="tarjeta">
+    <form class="barra-busqueda" method="get" action="/docente/reporte">
+      <input
+        class="campo"
+        type="text"
+        name="alias"
+        placeholder="Buscar por alias..."
+        value="{{ alias }}"
+      >
+      <button class="boton boton-principal boton-chico" type="submit">Buscar</button>
+    </form>
+
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Avatar</th>
+            <th>Alias</th>
+            <th>Intentos</th>
+            <th>Actividades completadas</th>
+            <th>Tiempo de juego</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fila in filas %}
+          <tr>
+            <td>
+              <img src="/static/avatares/{{ fila.avatar }}.svg" alt="{{ fila.avatar }}" width="34" height="34">
+            </td>
+            <td><strong>{{ fila.alias }}</strong></td>
+            <td>{{ fila.intentos }}</td>
+            <td>{{ fila.actividades_completadas }}</td>
+            <td>{{ "%.1f"|format(fila.tiempo_juego_segundos / 60) }} min</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5">No hay niños que coincidan con la búsqueda.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

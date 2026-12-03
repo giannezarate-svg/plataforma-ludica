@@ -165,3 +165,14 @@ class DocenteRespuesta(BaseModel):
     """Esquema de salida tras autenticar al docente."""
 
     usuario: str
+
+
+class FilaReporteRespuesta(BaseModel):
+    """Esquema de salida con las métricas de progreso de un niño."""
+
+    nino_id: int
+    alias: str
+    avatar: str
+    intentos: int
+    actividades_completadas: int
+    tiempo_juego_segundos: int

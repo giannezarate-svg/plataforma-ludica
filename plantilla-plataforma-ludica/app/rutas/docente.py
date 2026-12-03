@@ -1,15 +1,20 @@
-"""Rutas REST para la autenticación y gestión de sesión del docente."""
+"""Rutas REST para la autenticación del docente y el reporte de progreso."""
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 
-from app.esquemas import DocenteIngresoCrear, DocenteRespuesta
-from app.rutas.dependencias import SesionDep
+from app.esquemas import (
+    DocenteIngresoCrear,
+    DocenteRespuesta,
+    FilaReporteRespuesta,
+)
+from app.rutas.dependencias import DocenteDep, SesionDep
 from app.servicios import docentes as servicio_docentes
+from app.servicios import reporte as servicio_reporte
 
-router = APIRouter(prefix="/api/docente", tags=["Docente"])
+router = APIRouter(prefix="/api", tags=["Docente"])
 
 
-@router.post("/ingreso", response_model=DocenteRespuesta)
+@router.post("/docente/ingreso", response_model=DocenteRespuesta)
 def ingresar_docente(
     datos: DocenteIngresoCrear,
     request: Request,
@@ -26,8 +31,19 @@ def ingresar_docente(
     return DocenteRespuesta(usuario=docente.usuario)
 
 
-@router.post("/salida", status_code=status.HTTP_204_NO_CONTENT)
+@router.post("/docente/salida", status_code=status.HTTP_204_NO_CONTENT)
 def salir_docente(request: Request) -> Response:
     """Cierra la sesión del docente actual."""
     request.session.pop("docente_id", None)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/reporte", response_model=list[FilaReporteRespuesta])
+def obtener_reporte(
+    docente: DocenteDep,
+    sesion: SesionDep,
+    alias: str | None = None,
+) -> list[FilaReporteRespuesta]:
+    """Devuelve el progreso acumulado de los niños para el docente autenticado."""
+    _ = docente
+    return servicio_reporte.generar_reporte(sesion, alias)
