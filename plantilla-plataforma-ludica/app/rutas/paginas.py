@@ -10,6 +10,7 @@ from fastapi.templating import Jinja2Templates
 from app import proyecto
 from app.rutas.dependencias import NinoOpcionalDep, SesionDep
 from app.servicios import juego as servicio_juego
+from app.servicios import mecanica as servicio_mecanica
 from app.servicios import ninos as servicio_ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
@@ -119,14 +120,16 @@ def confirmar_ingreso(
 
 @router.get("/juego", response_class=HTMLResponse)
 def pantalla_juego(request: Request, nino: NinoOpcionalDep, sesion: SesionDep):
-    """Muestra la bienvenida del niño y la lista de actividades del curso."""
+    """Muestra la bienvenida del niño y la lista de actividades según los niveles abiertos."""
     if nino is None:
         return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
     actividades = servicio_juego.listar_actividades_juego(sesion)
+    datos_progreso = servicio_mecanica.progreso(sesion, nino.id)
+    abiertos = set(datos_progreso.get("niveles_abiertos", []))
     return plantillas.TemplateResponse(
         request,
         "juego.html",
-        {"nino": nino, "actividades": actividades},
+        {"nino": nino, "actividades": actividades, "niveles_abiertos": abiertos},
     )
 
 
@@ -137,11 +140,14 @@ def pantalla_jugar_actividad(
     nino: NinoOpcionalDep,
     sesion: SesionDep,
 ):
-    """Muestra la pantalla interactiva para resolver una actividad."""
+    """Muestra la pantalla interactiva para resolver una actividad desbloqueada."""
     if nino is None:
         return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
     actividad = servicio_juego.obtener_actividad_basica(sesion, actividad_id)
     if actividad is None:
+        return RedirectResponse(url="/juego", status_code=status.HTTP_303_SEE_OTHER)
+    datos_progreso = servicio_mecanica.progreso(sesion, nino.id)
+    if actividad.orden not in datos_progreso.get("niveles_abiertos", []):
         return RedirectResponse(url="/juego", status_code=status.HTTP_303_SEE_OTHER)
     return plantillas.TemplateResponse(
         request,
