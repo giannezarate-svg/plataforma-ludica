@@ -4,6 +4,7 @@ from sqlmodel import Session, select
 
 from app.esquemas import FilaReporteRespuesta
 from app.modelos import Intento, Nino
+from app.servicios import mecanica as servicio_mecanica
 
 
 def generar_reporte(
@@ -37,3 +38,14 @@ def generar_reporte(
             )
         )
     return filas
+
+
+def estados_mecanica_por_nino(
+    sesion: Session,
+    filas: list[FilaReporteRespuesta],
+) -> dict[int, str]:
+    """Obtiene el resumen legible de la mecánica para cada niño del reporte."""
+    return {
+        fila.nino_id: servicio_mecanica.resumen_mecanica_nino(sesion, fila.nino_id)
+        for fila in filas
+    }
