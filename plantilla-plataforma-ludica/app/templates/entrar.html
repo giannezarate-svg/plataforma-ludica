@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block titulo %}Entrar a mi clase | Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="encabezado">
+    <div class="logo" aria-hidden="true">★</div>
+    <h1>¡Bienvenido a Lectura!</h1>
+    <p class="subtitulo">Escribe el código de tu clase para empezar a jugar</p>
+  </header>
+
+  <section class="tarjeta">
+    {% if error %}
+      <p class="alerta alerta-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form id="form-codigo" class="formulario" method="post" action="/entrar">
+      <label class="etiqueta" for="codigo">Código de la clase</label>
+      <input
+        id="codigo"
+        name="codigo"
+        class="campo"
+        type="text"
+        maxlength="6"
+        required
+        autocomplete="off"
+        placeholder="Ej. LEC301"
+        value="{{ codigo }}"
+      >
+      <button class="boton boton-principal" type="submit">Buscar mi clase</button>
+    </form>
+  </section>
+
+  <nav class="enlaces">
+    <a class="boton" href="/">Volver al inicio</a>
+  </nav>
+</main>
+
+<script>
+  const formCodigo = document.getElementById("form-codigo");
+  const inputCodigo = document.getElementById("codigo");
+  if (formCodigo && inputCodigo) {
+    inputCodigo.addEventListener("input", () => {
+      inputCodigo.value = inputCodigo.value.toUpperCase();
+    });
+    formCodigo.addEventListener("submit", (ev) => {
+      const val = inputCodigo.value.trim().toUpperCase();
+      if (val) {
+        ev.preventDefault();
+        window.location.href = `/entrar/${encodeURIComponent(val)}`;
+      }
+    });
+  }
+</script>
+{% endblock %}
