@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mis lecturas | Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="cabecera-usuario tarjeta">
+    <div class="perfil-nino">
+      <img src="/static/avatares/{{ nino.avatar }}.svg" alt="Avatar {{ nino.avatar }}" width="56" height="56">
+      <div>
+        <h1 style="font-size: 1.35rem;">¡Hola, {{ nino.alias }}!</h1>
+        <p class="actividad-meta">Elige una lectura para comenzar</p>
+      </div>
+    </div>
+    <form method="post" action="/salir">
+      <button class="boton boton-chico" type="submit">Salir</button>
+    </form>
+  </header>
+
+  <section class="lista-actividades">
+    {% for actividad in actividades %}
+    <article class="actividad-item">
+      <div>
+        <h2 class="actividad-titulo">Nivel {{ actividad.orden }}: {{ actividad.titulo }}</h2>
+        <p class="actividad-meta">{{ actividad.descripcion[:90] }}{% if actividad.descripcion|length > 90 %}...{% endif %}</p>
+      </div>
+      <a class="boton boton-principal boton-chico" href="/juego/{{ actividad.id }}">Jugar</a>
+    </article>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}
