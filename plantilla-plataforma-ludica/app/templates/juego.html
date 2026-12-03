@@ -9,7 +9,7 @@
       <img src="/static/avatares/{{ nino.avatar }}.svg" alt="Avatar {{ nino.avatar }}" width="56" height="56">
       <div>
         <h1 style="font-size: 1.35rem;">¡Hola, {{ nino.alias }}!</h1>
-        <p class="actividad-meta">Elige una lectura para comenzar</p>
+        <p class="actividad-meta">Desbloquea cada nivel logrando 80 % o más</p>
       </div>
     </div>
     <form method="post" action="/salir">
@@ -19,13 +19,23 @@
 
   <section class="lista-actividades">
     {% for actividad in actividades %}
-    <article class="actividad-item">
-      <div>
-        <h2 class="actividad-titulo">Nivel {{ actividad.orden }}: {{ actividad.titulo }}</h2>
-        <p class="actividad-meta">{{ actividad.descripcion[:90] }}{% if actividad.descripcion|length > 90 %}...{% endif %}</p>
-      </div>
-      <a class="boton boton-principal boton-chico" href="/juego/{{ actividad.id }}">Jugar</a>
-    </article>
+      {% if actividad.orden in niveles_abiertos %}
+      <article class="actividad-item">
+        <div>
+          <h2 class="actividad-titulo">Nivel {{ actividad.orden }}: {{ actividad.titulo }}</h2>
+          <p class="actividad-meta">{{ actividad.descripcion[:90] }}{% if actividad.descripcion|length > 90 %}...{% endif %}</p>
+        </div>
+        <a class="boton boton-principal boton-chico" href="/juego/{{ actividad.id }}">Jugar</a>
+      </article>
+      {% else %}
+      <article class="actividad-item actividad-cerrada">
+        <div>
+          <h2 class="actividad-titulo">Nivel {{ actividad.orden }}: {{ actividad.titulo }}</h2>
+          <p class="actividad-meta">Logra al menos 80 % en el nivel anterior</p>
+        </div>
+        <span class="actividad-meta" style="font-weight: 700;">Nivel cerrado</span>
+      </article>
+      {% endif %}
     {% endfor %}
   </section>
 </main>

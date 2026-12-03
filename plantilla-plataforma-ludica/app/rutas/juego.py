@@ -11,6 +11,7 @@ from app.esquemas import (
 )
 from app.rutas.dependencias import NinoDep, SesionDep
 from app.servicios import juego as servicio_juego
+from app.servicios import mecanica as servicio_mecanica
 
 router = APIRouter(prefix="/api", tags=["Juego"])
 
@@ -75,4 +76,11 @@ def crear_intento(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Actividad no encontrada",
         )
+    servicio_mecanica.al_registrar_intento(sesion, nino.id)
     return intento
+
+
+@router.get("/progreso")
+def obtener_progreso(nino: NinoDep, sesion: SesionDep) -> dict:
+    """Devuelve el progreso del niño autenticado según la mecánica del proyecto."""
+    return servicio_mecanica.progreso(sesion, nino.id)

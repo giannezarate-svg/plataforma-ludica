@@ -15,13 +15,21 @@
   let preguntas = [];
   let indice = 0;
   let aciertos = 0;
+  let nivelesAntes = [];
   const inicioMs = Date.now();
 
   async function iniciar() {
-    const resp = await fetch(`/api/actividades/${actividadId}/jugar`);
+    const [resp, respProgreso] = await Promise.all([
+      fetch(`/api/actividades/${actividadId}/jugar`),
+      fetch("/api/progreso"),
+    ]);
     if (!resp.ok) {
       elProgreso.textContent = "No se pudo cargar la actividad.";
       return;
+    }
+    if (respProgreso.ok) {
+      const prog = await respProgreso.json();
+      nivelesAntes = prog.niveles_abiertos || [];
     }
     const datos = await resp.json();
     preguntas = datos.preguntas || [];
@@ -111,10 +119,23 @@
     elResumen.hidden = false;
     if (resp.ok) {
       const intento = await resp.json();
+      let mensajeNivel = "";
+      const respProgDespues = await fetch("/api/progreso");
+      if (respProgDespues.ok) {
+        const progDespues = await respProgDespues.json();
+        const nivelesDespues = progDespues.niveles_abiertos || [];
+        const nuevos = nivelesDespues.filter((n) => !nivelesAntes.includes(n));
+        if (nuevos.length > 0) {
+          mensajeNivel = `<p class="alerta alerta-exito">¡Excelente! Se abrió el Nivel ${nuevos[0]}.</p>`;
+        } else if (intento.porcentaje < 80) {
+          mensajeNivel = `<p class="actividad-meta">Obtén al menos 80 % para abrir el siguiente nivel.</p>`;
+        }
+      }
       elResumen.innerHTML = `
         <p class="alerta alerta-exito">
           Lograste <strong>${intento.aciertos}</strong> de <strong>${intento.total}</strong> aciertos (${intento.porcentaje}%).
         </p>
+        ${mensajeNivel}
         <a class="boton boton-principal" href="/juego">Volver a mis niveles</a>
       `;
     } else {
