@@ -214,10 +214,16 @@ def pagina_reporte_docente(
             status_code=status.HTTP_303_SEE_OTHER,
         )
     filas = servicio_reporte.generar_reporte(sesion, alias or None)
+    estados_mecanica = servicio_reporte.estados_mecanica_por_nino(sesion, filas)
     return plantillas.TemplateResponse(
         request,
         "reporte.html",
-        {"docente": docente, "filas": filas, "alias": alias},
+        {
+            "docente": docente,
+            "filas": filas,
+            "alias": alias,
+            "estados_mecanica": estados_mecanica,
+        },
     )
 
 

@@ -35,6 +35,7 @@
             <th>Intentos</th>
             <th>Actividades completadas</th>
             <th>Tiempo de juego</th>
+            <th>Estado de niveles</th>
           </tr>
         </thead>
         <tbody>
@@ -47,10 +48,11 @@
             <td>{{ fila.intentos }}</td>
             <td>{{ fila.actividades_completadas }}</td>
             <td>{{ "%.1f"|format(fila.tiempo_juego_segundos / 60) }} min</td>
+            <td>{{ estados_mecanica.get(fila.nino_id, "") }}</td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="5">No hay niños que coincidan con la búsqueda.</td>
+            <td colspan="6">No hay niños que coincidan con la búsqueda.</td>
           </tr>
           {% endfor %}
         </tbody>
