@@ -6,7 +6,7 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlmodel import Session
 
 from app.db import obtener_sesion
-from app.modelos import Nino
+from app.modelos import Docente, Nino
 
 SesionDep = Annotated[Session, Depends(obtener_sesion)]
 
@@ -43,3 +43,37 @@ def nino_opcional(request: Request, sesion: SesionDep) -> Nino | None:
 
 NinoDep = Annotated[Nino, Depends(nino_actual)]
 NinoOpcionalDep = Annotated[Nino | None, Depends(nino_opcional)]
+
+
+def docente_actual(request: Request, sesion: SesionDep) -> Docente:
+    """Obtiene el docente autenticado en la sesión o responde 401."""
+    docente_id = request.session.get("docente_id")
+    if docente_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Se requiere acceso del docente.",
+        )
+    docente = sesion.get(Docente, docente_id)
+    if docente is None:
+        request.session.pop("docente_id", None)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="La sesión del docente no es válida.",
+        )
+    return docente
+
+
+def docente_opcional(request: Request, sesion: SesionDep) -> Docente | None:
+    """Obtiene el docente de la sesión si existe, o None en caso contrario."""
+    docente_id = request.session.get("docente_id")
+    if docente_id is None:
+        return None
+    docente = sesion.get(Docente, docente_id)
+    if docente is None:
+        request.session.pop("docente_id", None)
+        return None
+    return docente
+
+
+DocenteDep = Annotated[Docente, Depends(docente_actual)]
+DocenteOpcionalDep = Annotated[Docente | None, Depends(docente_opcional)]

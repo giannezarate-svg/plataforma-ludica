@@ -59,4 +59,12 @@ class Intento(SQLModel, table=True):
     )
 
 
-__all__ = ["Actividad", "Clase", "Intento", "Nino", "Pregunta"]
+class Docente(SQLModel, table=True):
+    """Representa al usuario docente con contraseña almacenada como hash PBKDF2."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    usuario: str = Field(unique=True)
+    hash_contrasena: str
+
+
+__all__ = ["Actividad", "Clase", "Docente", "Intento", "Nino", "Pregunta"]
