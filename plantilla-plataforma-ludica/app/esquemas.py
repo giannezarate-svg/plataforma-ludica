@@ -1,5 +1,6 @@
 """Esquemas Pydantic para validación y serialización de actividades, preguntas y niños."""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -89,3 +90,65 @@ class ActividadRespuesta(BaseModel):
     descripcion: str
     orden: int
     preguntas: list[PreguntaRespuesta]
+
+
+class PreguntaJuegoRespuesta(BaseModel):
+    """Esquema de pregunta para jugar sin revelar la respuesta correcta."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    enunciado: str
+    opciones: list[str]
+
+
+class ActividadJugarRespuesta(BaseModel):
+    """Esquema de una actividad lista para jugar en el navegador."""
+
+    id: int
+    titulo: str
+    descripcion: str
+    preguntas: list[PreguntaJuegoRespuesta]
+
+
+class RespuestaVerificarCrear(BaseModel):
+    """Esquema de entrada para verificar la opción elegida por el niño."""
+
+    pregunta_id: int
+    respuesta: str
+
+
+class RespuestaVerificarSalida(BaseModel):
+    """Resultado de verificar una respuesta en el servidor."""
+
+    correcta: bool
+    respuesta_correcta: str
+
+
+class IntentoCrear(BaseModel):
+    """Esquema de entrada para registrar un intento completado."""
+
+    actividad_id: int
+    aciertos: int = Field(ge=0)
+    total: int = Field(ge=1)
+    duracion_segundos: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def validar_aciertos_no_superan_total(self) -> "IntentoCrear":
+        """Verifica que los aciertos no sean mayores que el total de preguntas."""
+        if self.aciertos > self.total:
+            raise ValueError("Los aciertos no pueden ser mayores que el total.")
+        return self
+
+
+class IntentoRespuesta(BaseModel):
+    """Esquema de salida al registrar un intento."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    actividad_id: int
+    aciertos: int
+    total: int
+    porcentaje: int
+    fecha: datetime

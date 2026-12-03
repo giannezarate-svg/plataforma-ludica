@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ actividad.titulo }} | Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="cabecera-usuario">
+    <div class="perfil-nino">
+      <img src="/static/avatares/{{ nino.avatar }}.svg" alt="Avatar {{ nino.avatar }}" width="44" height="44">
+      <div>
+        <h1 style="font-size: 1.3rem;">Nivel {{ actividad.orden }}: {{ actividad.titulo }}</h1>
+        <p class="actividad-meta">{{ nino.alias }}</p>
+      </div>
+    </div>
+    <a class="boton boton-chico" href="/juego">Volver</a>
+  </header>
+
+  <section id="zona-juego" class="tarjeta" data-actividad-id="{{ actividad.id }}">
+    {% if actividad.descripcion %}
+    <article class="cuento-caja">
+      <strong>Lectura:</strong>
+      <p style="margin: 6px 0 0;">{{ actividad.descripcion }}</p>
+    </article>
+    {% endif %}
+
+    <div id="estado-progreso" class="actividad-meta" style="margin-bottom: 12px;">Cargando preguntas...</div>
+    <h2 id="enunciado-pregunta" class="actividad-titulo" style="font-size: 1.15rem; margin-bottom: 14px;"></h2>
+    <div id="opciones-pregunta" class="lista-opciones"></div>
+    <div id="retroalimentacion" style="margin-top: 14px;" hidden></div>
+    <button id="boton-siguiente" class="boton boton-principal" type="button" style="margin-top: 14px; width: 100%;" hidden>
+      Siguiente pregunta
+    </button>
+    <div id="resumen-final" hidden></div>
+  </section>
+</main>
+
+<script src="/static/juego.js"></script>
+{% endblock %}
