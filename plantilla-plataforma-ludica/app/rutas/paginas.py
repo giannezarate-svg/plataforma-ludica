@@ -9,6 +9,7 @@ from fastapi.templating import Jinja2Templates
 
 from app import proyecto
 from app.rutas.dependencias import NinoOpcionalDep, SesionDep
+from app.servicios import docentes as servicio_docentes
 from app.servicios import juego as servicio_juego
 from app.servicios import mecanica as servicio_mecanica
 from app.servicios import ninos as servicio_ninos
@@ -161,6 +162,41 @@ def salir_juego(request: Request):
     """Cierra la sesión del niño y redirige al formulario de entrada."""
     request.session.pop("nino_id", None)
     return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.get("/docente/ingreso", response_class=HTMLResponse)
+def formulario_docente(request: Request):
+    """Muestra el formulario de acceso para el docente."""
+    return plantillas.TemplateResponse(
+        request,
+        "docente_ingreso.html",
+        {"error": None, "usuario": ""},
+    )
+
+
+@router.post("/docente/ingreso")
+def procesar_ingreso_docente(
+    request: Request,
+    usuario: Annotated[str, Form()],
+    contrasena: Annotated[str, Form()],
+    sesion: SesionDep,
+):
+    """Autentica al docente y redirige al reporte de progreso."""
+    docente = servicio_docentes.autenticar(sesion, usuario.strip(), contrasena)
+    if docente is None:
+        return plantillas.TemplateResponse(
+            request,
+            "docente_ingreso.html",
+            {
+                "error": "Usuario o contraseña incorrectos.",
+                "usuario": usuario.strip(),
+            },
+        )
+    request.session["docente_id"] = docente.id
+    return RedirectResponse(
+        url="/docente/reporte",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
 
 
 @router.get("/sw.js")

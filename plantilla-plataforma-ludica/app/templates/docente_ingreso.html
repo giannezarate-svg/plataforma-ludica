@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acceso del docente | Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="encabezado">
+    <div class="logo" aria-hidden="true">★</div>
+    <h1>Acceso del docente</h1>
+    <p class="subtitulo">Ingresa con tu usuario y contraseña para gestionar el curso</p>
+  </header>
+
+  <section class="tarjeta">
+    {% if error %}
+      <p class="alerta alerta-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form class="formulario" method="post" action="/docente/ingreso">
+      <div>
+        <label class="etiqueta" for="usuario">Usuario</label>
+        <input
+          id="usuario"
+          name="usuario"
+          class="campo"
+          type="text"
+          required
+          autocomplete="username"
+          value="{{ usuario }}"
+        >
+      </div>
+
+      <div>
+        <label class="etiqueta" for="contrasena">Contraseña</label>
+        <input
+          id="contrasena"
+          name="contrasena"
+          class="campo"
+          type="password"
+          required
+          autocomplete="current-password"
+        >
+      </div>
+
+      <button class="boton boton-principal" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <nav class="enlaces">
+    <a class="boton" href="/">Volver al inicio</a>
+  </nav>
+</main>
+{% endblock %}

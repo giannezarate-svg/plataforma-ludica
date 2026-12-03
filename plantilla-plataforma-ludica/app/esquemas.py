@@ -152,3 +152,16 @@ class IntentoRespuesta(BaseModel):
     total: int
     porcentaje: int
     fecha: datetime
+
+
+class DocenteIngresoCrear(BaseModel):
+    """Esquema de entrada para el inicio de sesión del docente."""
+
+    usuario: str
+    contrasena: str
+
+
+class DocenteRespuesta(BaseModel):
+    """Esquema de salida tras autenticar al docente."""
+
+    usuario: str
