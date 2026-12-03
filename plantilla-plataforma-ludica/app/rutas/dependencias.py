@@ -1,0 +1,45 @@
+"""Dependencias compartidas para las rutas de FastAPI."""
+
+from typing import Annotated
+
+from fastapi import Depends, HTTPException, Request, status
+from sqlmodel import Session
+
+from app.db import obtener_sesion
+from app.modelos import Nino
+
+SesionDep = Annotated[Session, Depends(obtener_sesion)]
+
+
+def nino_actual(request: Request, sesion: SesionDep) -> Nino:
+    """Obtiene el niño autenticado en la sesión o responde 401."""
+    nino_id = request.session.get("nino_id")
+    if nino_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Debes ingresar primero con el código de tu clase.",
+        )
+    nino = sesion.get(Nino, nino_id)
+    if nino is None:
+        request.session.pop("nino_id", None)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="La sesión del niño no es válida.",
+        )
+    return nino
+
+
+def nino_opcional(request: Request, sesion: SesionDep) -> Nino | None:
+    """Obtiene el niño de la sesión si existe, o None en caso contrario."""
+    nino_id = request.session.get("nino_id")
+    if nino_id is None:
+        return None
+    nino = sesion.get(Nino, nino_id)
+    if nino is None:
+        request.session.pop("nino_id", None)
+        return None
+    return nino
+
+
+NinoDep = Annotated[Nino, Depends(nino_actual)]
+NinoOpcionalDep = Annotated[Nino | None, Depends(nino_opcional)]
