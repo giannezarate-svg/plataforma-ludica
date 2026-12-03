@@ -1,5 +1,8 @@
 """Servicios de negocio para generar el reporte de progreso del docente."""
 
+import csv
+import io
+
 from sqlmodel import Session, select
 
 from app.esquemas import FilaReporteRespuesta
@@ -49,3 +52,17 @@ def estados_mecanica_por_nino(
         fila.nino_id: servicio_mecanica.resumen_mecanica_nino(sesion, fila.nino_id)
         for fila in filas
     }
+
+
+def generar_reporte_csv(sesion: Session, alias: str | None = None) -> str:
+    """Genera el contenido CSV del reporte de progreso en minutos."""
+    filas = generar_reporte(sesion, alias)
+    salida = io.StringIO()
+    escritor = csv.writer(salida, lineterminator="\n")
+    escritor.writerow(["alias", "intentos", "actividades_completadas", "minutos_de_juego"])
+    for fila in filas:
+        minutos = f"{fila.tiempo_juego_segundos / 60:.1f}"
+        escritor.writerow(
+            [fila.alias, fila.intentos, fila.actividades_completadas, minutos]
+        )
+    return salida.getvalue()

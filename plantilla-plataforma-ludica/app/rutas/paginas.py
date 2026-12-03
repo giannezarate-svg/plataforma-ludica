@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Request, status
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from app import proyecto
@@ -234,6 +234,26 @@ def salir_docente_pagina(request: Request):
     return RedirectResponse(
         url="/docente/ingreso",
         status_code=status.HTTP_303_SEE_OTHER,
+    )
+
+
+@router.get("/docente/reporte.csv")
+def descargar_reporte_csv(
+    docente: DocenteOpcionalDep,
+    sesion: SesionDep,
+    alias: str = "",
+):
+    """Exporta el reporte de progreso en formato CSV para descarga directa."""
+    if docente is None:
+        return RedirectResponse(
+            url="/docente/ingreso",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
+    contenido = servicio_reporte.generar_reporte_csv(sesion, alias or None)
+    return Response(
+        content=contenido,
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="reporte.csv"'},
     )
 
 

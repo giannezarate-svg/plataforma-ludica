@@ -24,6 +24,7 @@
         value="{{ alias }}"
       >
       <button class="boton boton-principal boton-chico" type="submit">Buscar</button>
+      <a class="boton boton-chico" href="/docente/reporte.csv{% if alias %}?alias={{ alias }}{% endif %}">Descargar CSV</a>
     </form>
 
     <div class="tabla-contenedor">
