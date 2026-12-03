@@ -4,12 +4,13 @@ Estado del proyecto. Leer al iniciar cada sesión y actualizar al cerrarla.
 
 ## Estado actual
 
-Taller 8 completado a nivel de código y pruebas locales en la rama `taller-8/actividades`:
-- Especificación del MVP (`specs/spec.md`) con las 6 historias y `specs/respuestas-cliente.md` para la mecánica Niveles.
-- Modelo de datos en `app/modelos/__init__.py` (`Clase`, `Nino`, `Actividad`, `Pregunta`, `Intento`), conexión en `app/db.py`, ciclo de vida en `app/main.py` y diagrama entidad-relación en `specs/plan.md`.
-- API CRUD de actividades (`/api/actividades`) implementada en `app/esquemas.py`, `app/servicios/actividades.py` y `app/rutas/actividades.py`.
-- Carga inicial idempotente para el curso de Lectura en `app/datos_iniciales.py` con 1 clase (`LEC301`), 3 niños ficticios y 3 cuentos cortos con 5 preguntas cada uno.
-- Las 20 pruebas (`tests/test_inicio.py`, `tests/aceptacion/test_actividades.py`, `tests/aceptacion/test_datos_iniciales.py`) pasan y `ruff check .` no reporta errores.
+MVP completo (versión 1.0.0) desarrollado en el Taller 9:
+- Entrada del niño (`/entrar`, `/entrar/{codigo}`, `/api/clases/{codigo}/ninos`, `/api/ingreso`, `/api/yo`, `/api/salida`) con cookie de sesión firmada mediante `SessionMiddleware` e `itsdangerous`.
+- Pantalla de juego (`/juego`, `/juego/{id}`, `/api/actividades/{id}/jugar`, `/api/actividades/{id}/respuestas`, `/api/intentos`) con evaluación de respuestas en el servidor y almacenamiento de fecha en hora de Colombia (`UTC-5`).
+- Regla de la mecánica **Niveles** aislada en `app/servicios/mecanica.py` (`UMBRAL = 80`) y expuesta en `GET /api/progreso`.
+- Acceso del docente (`/docente/ingreso`, `/api/docente/ingreso`, `/api/docente/salida`) con contraseñas derivadas con PBKDF2-SHA256 (`600 000` iteraciones, sal de 16 bytes) y protección de `POST`, `PUT` y `DELETE` de `/api/actividades`.
+- Reporte de progreso (`/docente/reporte`, `/api/reporte`) con filtro por alias insensible a mayúsculas/minúsculas.
+- Documentación de la versión 1.0 en `README.md` y pruebas de aceptación en verde (`70 passed` y `ruff check .` sin errores).
 
 ## Decisiones
 
@@ -18,9 +19,11 @@ Taller 8 completado a nivel de código y pruebas locales en la rama `taller-8/ac
 | 23/11/2026 | Curso Lectura y mecánica Niveles | Según la asignación del proyecto |
 | 23/11/2026 | Desbloqueo con 80 % de aciertos | Cumplir la regla de la mecánica |
 | 30/11/2026 | Guardar el cuento corto en `Actividad.descripcion` | Cumplir el contrato de datos del MVP sin agregar tablas ni columnas adicionales |
-| 30/11/2026 | Separar validación en `app/esquemas.py` y consultas en `app/servicios/actividades.py` | Mantener las rutas limpias y responder HTTP 422 automáticamente |
-| 30/11/2026 | Carga inicial idempotente verificando si existe alguna `Clase` | Evitar duplicar datos al reiniciar la aplicación en entornos como Render |
+| 03/12/2026 | Evaluar respuestas en el servidor (`POST /respuestas`) | Evitar que el navegador conozca `respuesta_correcta` antes de responder |
+| 03/12/2026 | Guardar `Intento.fecha` en hora de Colombia (`UTC-5`) con `sa_column=Column(DateTime)` | Evitar el desfase UTC de Render y cumplir la validación de SQLModel |
+| 03/12/2026 | Aislar la mecánica en `app/servicios/mecanica.py` | Permitir pruebas unitarias directas sin depender de FastAPI ni sesiones HTTP |
+| 03/12/2026 | Derivar contraseñas con PBKDF2-SHA256 de biblioteca estándar y `DOCENTE_CONTRASENA` | Evitar dependencias externas de hashing y mantener los secretos fuera del código |
 
 ## Siguiente paso
 
-Publicar la rama `taller-8/actividades`, abrir y fusionar el Pull Request en GitHub, verificar el despliegue en Render (`https://plataforma-ludica-jy26.onrender.com/api/actividades`), etiquetar `taller-8` y continuar con el Taller 9: entrada del niño, pantalla de juego y regla de la mecánica Niveles.
+Etiquetar la versión `v1.0` en `main` e implementar las actividades extra opcionales (columna del estado de la mecánica en `/docente/reporte` y exportación del reporte a CSV en `/docente/reporte.csv`).

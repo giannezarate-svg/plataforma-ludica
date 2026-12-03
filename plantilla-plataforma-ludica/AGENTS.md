@@ -39,3 +39,6 @@ Registrar cada error del agente y la regla para evitar repetirlo.
 - Las dependencias de FastAPI se declaran con `Annotated[Session, Depends(obtener_sesion)]`, porque Ruff rechaza `Depends` como valor por defecto (regla B008).
 - En `crear_tablas()` se debe importar `app.modelos` antes de llamar a `SQLModel.metadata.create_all(motor)`; de lo contrario no se crea ninguna tabla ni aparece error.
 - Los archivos en `tests/aceptacion/` constituyen el contrato del taller y nunca deben modificarse para hacer pasar las pruebas.
+- Los campos `datetime` sin zona horaria se declaran con `sa_column=Column(DateTime)` y se guardan en hora de Colombia (`timezone(timedelta(hours=-5))`), porque SQLModel rechaza fechas sin zona horaria en columnas declaradas de otra forma.
+- Los campos de formularios HTML y dependencias de FastAPI se declaran con `Annotated` (por ejemplo `Annotated[str, Form()]`) para evitar errores de Ruff (regla B008) y mantener limpias las firmas de las rutas.
+- Las importaciones en módulos modificados deben verificarse con `ruff check .` antes de cerrar cada actividad para detectar ordenamientos pendientes (regla I001).
